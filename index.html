@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VECTR — AI-Powered Websites & Short-Form Video</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { dark: '#050505', maroon: '#50000A', red: '#B91C1C', accent: '#FF0033' }
+                    },
+                    fontFamily: { inter: ['Inter', 'sans-serif'] },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'marquee': 'marquee 30s linear infinite',
+                        'scan': 'scan 2s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background: #050505; color: #fff; overflow-x: hidden; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #B91C1C; border-radius: 3px; }
+
+        /* Glitch */
+        .glitch { position: relative; }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .glitch::before {
+            color: #EF4444;
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+            clip-path: inset(20% 0 80% 0);
+        }
+        .glitch::after {
+            color: #3B82F6;
+            animation: glitch-anim-2 2s infinite linear alternate-reverse;
+            clip-path: inset(60% 0 10% 0);
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 2px); }
+            20% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); }
+            40% { clip-path: inset(10% 0 70% 0); transform: translate(-1px, 1px); }
+            60% { clip-path: inset(50% 0 30% 0); transform: translate(1px, -2px); }
+            80% { clip-path: inset(30% 0 50% 0); transform: translate(-2px, 1px); }
+            100% { clip-path: inset(20% 0 80% 0); transform: translate(2px, 2px); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -2px); }
+            20% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, 1px); }
+            40% { clip-path: inset(50% 0 30% 0); transform: translate(1px, -1px); }
+            60% { clip-path: inset(20% 0 80% 0); transform: translate(-1px, 2px); }
+            80% { clip-path: inset(70% 0 10% 0); transform: translate(2px, -1px); }
+            100% { clip-path: inset(60% 0 10% 0); transform: translate(-2px, -2px); }
+        }
+
+        /* Scan line */
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Marquee */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Float */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Stroke draw */
+        .stroke-draw {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 2s ease;
+        }
+        .in-view .stroke-draw { stroke-dashoffset: 0; }
+
+        /* Glass */
+        .glass {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* Red glow card */
+        .card-glow { transition: all 0.4s ease; }
+        .card-glow:hover {
+            box-shadow: 0 0 30px rgba(185,28,28,0.15);
+            border-color: rgba(185,28,28,0.4);
+        }
+
+        /* Fade in animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Case study modal */
+        .modal-overlay {
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Counter animation */
+        .counter { font-variant-numeric: tabular-nums; }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #FFFFFF 0%, #EF4444 50%, #B91C1C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Service icon glow */
+        .icon-glow {
+            filter: drop-shadow(0 0 8px rgba(185,28,28,0.4));
+        }
+
+        /* Nav active link */
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+            background: #B91C1C;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* Ping dot */
+        .ping-dot { position: relative; }
+        .ping-dot::before {
+            content: '';
+            position: absolute; top: 50%; left: 50%;
+            width: 100%; height: 100%; border-radius: 50%;
+            background: #22C55E;
+            transform: translate(-50%, -50%);
+            animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes ping {
+            75%, 100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        /* Process line */
+        .process-line {
+            background: linear-gradient(to bottom, #B91C1C, transparent);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 h-16 flex items-center justify-between px-6 transition-all duration-300" style="background: transparent;">
+    <a href="#" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg border border-red-600 flex items-center justify-center bg-brand-maroon">
+            <span class="iconify text-red-500 text-sm" data-icon="mdi:vector-triangle"></span>
+        </div>
+        <span class="text-white font-bold text-sm tracking-widest uppercase">VECTR</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8">
+        <a href="#services" class="nav-link text-xs font-medium tracking-widest uppercase text-neutral-400 hover:text-white transition-colors">Services</a>
+        <a href="#process" class="nav-link text-xs font-medium tracking-widest uppercase text-neutral-400 hover:text-white transition-colors">Process</a>
+        <a href="#proof" class="nav-link text-xs font-medium tracking-widest uppercase text-neutral-400 hover:text-white transition-colors">Proof</a>
+        <a href="#pricing" class="nav-link text-xs font-medium tracking-widest uppercase text-neutral-400 hover:text-white transition-colors">Pricing</a>
+        <a href="#contact" class="ml-4 px-5 py-2 bg-white text-black text-[11px] font-bold tracking-tight uppercase rounded hover:scale-105 transition-transform">Start Project</a>
+    </div>
+    <button id="mobileMenuBtn" class="md:hidden text-white">
+        <span class="iconify text-2xl" data-icon="mdi:menu"></span>
+    </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 opacity-0 pointer-events-none transition-opacity duration-300">
+    <button id="mobileMenuClose" class="absolute top-5 right-6 text-white">
+        <span class="iconify text-3xl" data-icon="mdi:close"></span>
+    </button>
+    <a href="#services" class="mobile-link text-2xl font-bold tracking-tight uppercase text-white hover:text-red-500 transition-colors">Services</a>
+    <a href="#process" class="mobile-link text-2xl font-bold tracking-tight uppercase text-white hover:text-red-500 transition-colors">Process</a>
+    <a href="#proof" class="mobile-link text-2xl font-bold tracking-tight uppercase text-white hover:text-red-500 transition-colors">Proof</a>
+    <a href="#pricing" class="mobile-link text-2xl font-bold tracking-tight uppercase text-white hover:text-red-500 transition-colors">Pricing</a>
+    <a href="#contact" class="mobile-link mt-4 px-8 py-3 bg-white text-black text-sm font-bold tracking-tight uppercase rounded hover:scale-105 transition-transform">Start Project</a>
+</div>
+
+
+<!-- ============ HERO ============ -->
+<section class="relative h-screen flex items-center justify-center overflow-hidden">
+    <!-- Background image -->
+    <div class="absolute inset-0">
+        <img src="https://picsum.photos/seed/darkai-studio/1920/1080.jpg" alt="" class="w-full h-[140%] object-cover -mt-[20%] opacity-30">
+        <div class="absolute inset-0 bg-black/60"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(to top, #050505, rgba(5,5,5,0.5), transparent);"></div>
+    </div>
+
+    <!-- Animated background elements -->
+    <div class="absolute top-20 left-10 w-72 h-72 rounded-full bg-red-900/10 blur-[150px] animate-pulse-slow"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-red-800/5 blur-[120px] animate-float"></div>
+
+    <!-- HUD decorations -->
+    <div class="absolute top-24 left-6 md:left-12 text-[10px] font-mono text-neutral-600 tracking-widest">
+        <div>SYS://VECTR_AI</div>
+        <div class="mt-1">STATUS: OPERATIONAL</div>
+        <div class="mt-1 flex items-center gap-2">
+            <span class="relative w-2 h-2 rounded-full bg-green-500 ping-dot"></span>
+            LIVE
+        </div>
+    </div>
+    <div class="absolute top-24 right-6 md:right-12 text-[10px] font-mono text-neutral-600 tracking-widest text-right">
+        <div>v3.0.1</div>
+        <div class="mt-1">NODES: 847</div>
+    </div>
+
+    <!-- Scan line -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent" style="animation: scan 2s linear infinite;"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 text-center px-6 max-w-5xl">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-red-900/30 bg-red-950/20 mb-8">
+            <span class="relative w-2 h-2 rounded-full bg-red-500 ping-dot"></span>
+            <span class="text-[10px] font-mono tracking-widest uppercase text-red-400">AI-Powered Growth Agency</span>
+        </div>
+
+        <h1 class="glitch text-5xl md:text-[96px] font-black leading-[0.9] tracking-tighter uppercase" data-text="WE BUILD & BROADCAST">
+            WE BUILD<br>&amp; BROADCAST
+        </h1>
+
+        <p class="mt-6 md:mt-8 text-sm md:text-base text-neutral-400 max-w-xl mx-auto leading-relaxed">
+            AI-generated websites in 48 hours. Short-form video that stops the scroll. Content packs that fill your calendar. Email flows that convert on autopilot.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+            <a href="#contact" class="px-8 py-3 bg-white text-black text-[11px] font-bold tracking-tight uppercase rounded hover:scale-105 transition-transform inline-flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:rocket-launch-outline"></span>
+                Launch Your Project
+            </a>
+            <a href="#proof" class="px-8 py-3 border border-white/10 text-white text-[11px] font-bold tracking-tight uppercase rounded hover:border-red-600/50 hover:bg-red-950/20 transition-all inline-flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:play-circle-outline"></span>
+                See Proof
+            </a>
+        </div>
+
+        <!-- Stats row -->
+        <div class="flex items-center justify-center gap-8 md:gap-16 mt-16">
+            <div class="text-center">
+                <div class="text-2xl md:text-3xl font-black tracking-tighter counter" data-target="150">0</div>
+                <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mt-1">Sites Launched</div>
+            </div>
+            <div class="w-px h-8 bg-white/10"></div>
+            <div class="text-center">
+                <div class="text-2xl md:text-3xl font-black tracking-tighter counter" data-target="2">0</div>
+                <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mt-1">Day Turnaround</div>
+            </div>
+            <div class="w-px h-8 bg-white/10"></div>
+            <div class="text-center">
+                <div class="text-2xl md:text-3xl font-black tracking-tighter">3<span class="text-red-500">x</span></div>
+                <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mt-1">Avg. Growth</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+        <span class="text-[9px] font-mono tracking-widest text-neutral-600 uppercase">Scroll</span>
+        <span class="iconify text-neutral-600" data-icon="mdi:chevron-down"></span>
+    </div>
+</section>
+
+
+<!-- ============ MARQUEE ============ -->
+<div class="border-y border-white/5 py-3 overflow-hidden">
+    <div class="flex animate-marquee whitespace-nowrap">
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">AI Websites</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">TikTok Videos</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Content Packs</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Email Automation</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Reels & Shorts</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Lead Capture</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">AI Websites</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">TikTok Videos</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Content Packs</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Email Automation</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Reels & Shorts</span>
+        <span class="text-red-600 mx-2">◆</span>
+        <span class="text-[10px] font-mono tracking-[0.3em] text-neutral-600 uppercase mx-8">Lead Capture</span>
+        <span class="text-red-600 mx-2">◆</span>
+    </div>
+</div>
+
+
+<!-- ============ SERVICES ============ -->
+<section id="services" class="px-6 pt-32 pb-24 max-w-7xl mx-auto">
+    <div class="fade-up text-center mb-16">
+        <div class="text-[10px] font-mono tracking-[0.3em] text-red-500 uppercase mb-4">What We Do</div>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight uppercase">Everything to Launch<br><span class="gradient-text">& Scale</span></h2>
+        <p class="mt-4 text-sm text-neutral-400 max-w-lg mx-auto">Four core engines. One unified system. Built by AI, directed by strategy.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Service 1: AI Websites -->
+        <div class="fade-up glass card-glow rounded-2xl p-8 md:p-10 group relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-red-900/5 rounded-full blur-[80px] group-hover:bg-red-900/10 transition-colors"></div>
+            <div class="relative z-10">
+                <div class="w-12 h-12 rounded-xl bg-red-950/50 border border-red-900/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="iconify text-2xl text-red-500 icon-glow" data-icon="mdi:web"></span>
+                </div>
+                <h3 class="text-xl font-bold tracking-tight uppercase">AI Website Generation</h3>
+                <p class="mt-3 text-sm text-neutral-400 leading-relaxed">Custom, conversion-optimized websites generated in 48 hours. Responsive, fast, and designed to capture leads — not just look pretty.</p>
+                <div class="flex flex-wrap gap-2 mt-6">
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">48hr Delivery</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Responsive</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">SEO-Ready</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Lead Capture</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service 2: Short-Form Video -->
+        <div class="fade-up glass card-glow rounded-2xl p-8 md:p-10 group relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-red-900/5 rounded-full blur-[80px] group-hover:bg-red-900/10 transition-colors"></div>
+            <div class="relative z-10">
+                <div class="w-12 h-12 rounded-xl bg-red-950/50 border border-red-900/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="iconify text-2xl text-red-500 icon-glow" data-icon="mdi:movie-open-play"></span>
+                </div>
+                <h3 class="text-xl font-bold tracking-tight uppercase">Short-Form Video</h3>
+                <p class="mt-3 text-sm text-neutral-400 leading-relaxed">Scroll-stopping TikToks, Reels, and YouTube Shorts. AI-scripted, professionally edited, with hooks that hit in the first second.</p>
+                <div class="flex flex-wrap gap-2 mt-6">
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">TikTok</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Reels</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Shorts</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">AI-Scripted</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service 3: Social Media Content Packs -->
+        <div class="fade-up glass card-glow rounded-2xl p-8 md:p-10 group relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-red-900/5 rounded-full blur-[80px] group-hover:bg-red-900/10 transition-colors"></div>
+            <div class="relative z-10">
+                <div class="w-12 h-12 rounded-xl bg-red-950/50 border border-red-900/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="iconify text-2xl text-red-500 icon-glow" data-icon="mdi:calendar-check"></span>
+                </div>
+                <h3 class="text-xl font-bold tracking-tight uppercase">Content Packs</h3>
+                <p class="mt-3 text-sm text-neutral-400 leading-relaxed">30-day content calendars: short videos + matching graphics, captions, and hashtags — tailored for Instagram, LinkedIn, and TikTok. Post consistently without the burnout.</p>
+                <div class="flex flex-wrap gap-2 mt-6">
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">30-Day Calendar</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Captions</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Hashtags</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Graphics</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service 4: Email Marketing Automation -->
+        <div class="fade-up glass card-glow rounded-2xl p-8 md:p-10 group relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-red-900/5 rounded-full blur-[80px] group-hover:bg-red-900/10 transition-colors"></div>
+            <div class="relative z-10">
+                <div class="w-12 h-12 rounded-xl bg-red-950/50 border border-red-900/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="iconify text-2xl text-red-500 icon-glow" data-icon="mdi:email-fast-outline"></span>
+                </div>
+                <h3 class="text-xl font-bold tracking-tight uppercase">Email Automation</h3>
+                <p class="mt-3 text-sm text-neutral-400 leading-relaxed">Drip campaigns synced with your website lead capture. AI-written newsletters with embedded video clips. Set it, forget it, watch conversions roll in.</p>
+                <div class="flex flex-wrap gap-2 mt-6">
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Drip Campaigns</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Pop-Ups</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">AI Newsletters</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full border border-white/5 text-neutral-500">Video Embeds</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============ PROCESS ============ -->
+<section id="process" class="px-6 py-24 max-w-7xl mx-auto">
+    <div class="fade-up text-center mb-20">
+        <div class="text-[10px] font-mono tracking-[0.3em] text-red-500 uppercase mb-4">How It Works</div>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight uppercase">Four Steps.<br><span class="gradient-text">Zero Friction.</span></h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+        <!-- Connection line (desktop) -->
+        <div class="hidden md:block absolute top-16 left-[12.5%] right-[12.5%] h-px bg-gradient-to-r from-red-900/50 via-red-600/30 to-red-900/50"></div>
+
+        <!-- Step 1 -->
+        <div class="fade-up relative text-center">
+            <div class="w-12 h-12 rounded-full border-2 border-red-600 bg-brand-dark flex items-center justify-center mx-auto relative z-10">
+                <span class="text-sm font-black text-red-500">01</span>
+            </div>
+            <h3 class="mt-6 text-sm font-bold tracking-tight uppercase">Brief Us</h3>
+            <p class="mt-2 text-xs text-neutral-500 leading-relaxed">Tell us your brand, goals, and vibe. 15-minute call or async form — your choice.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="fade-up relative text-center">
+            <div class="w-12 h-12 rounded-full border-2 border-red-600 bg-brand-dark flex items-center justify-center mx-auto relative z-10">
+                <span class="text-sm font-black text-red-500">02</span>
+            </div>
+            <h3 class="mt-6 text-sm font-bold tracking-tight uppercase">AI Generates</h3>
+            <p class="mt-2 text-xs text-neutral-500 leading-relaxed">Our AI builds your site, scripts your videos, and writes your emails — all in parallel.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="fade-up relative text-center">
+            <div class="w-12 h-12 rounded-full border-2 border-red-600 bg-brand-dark flex items-center justify-center mx-auto relative z-10">
+                <span class="text-sm font-black text-red-500">03</span>
+            </div>
+            <h3 class="mt-6 text-sm font-bold tracking-tight uppercase">You Review</h3>
+            <p class="mt-2 text-xs text-neutral-500 leading-relaxed">One round of revisions. We refine until it feels right — fast feedback loop, no endless cycles.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="fade-up relative text-center">
+            <div class="w-12 h-12 rounded-full border-2 border-red-600 bg-brand-dark flex items-center justify-center mx-auto relative z-10">
+                <span class="text-sm font-black text-red-500">04</span>
+            </div>
+            <h3 class="mt-6 text-sm font-bold tracking-tight uppercase">Go Live</h3>
+            <p class="mt-2 text-xs text-neutral-500 leading-relaxed">We deploy everything. Your site launches, content drops, emails start flowing. Growth mode: activated.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============ PROOF / CASE STUDIES ============ -->
+<section id="proof" class="px-6 py-24 max-w-7xl mx-auto">
+    <div class="fade-up text-center mb-16">
+        <div class="text-[10px] font-mono tracking-[0.3em] text-red-500 uppercase mb-4">The Proof</div>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight uppercase">Results, Not<br><span class="gradient-text">Promises.</span></h2>
+        <p class="mt-4 text-sm text-neutral-400 max-w-lg mx-auto">Real outcomes from our AI-powered system. Click any case study for the full breakdown.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Case Study 1 -->
+        <div class="fade-up cursor-pointer group" onclick="openModal(0)">
+            <div class="glass card-glow rounded-2xl overflow-hidden">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="https://picsum.photos/seed/saas-dashboard/800/600.jpg" alt="FlowOS Case Study" class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4">
+                        <span class="text-[9px] font-mono tracking-widest uppercase px-2 py-1 rounded bg-red-600/80 text-white">SaaS</span>
+                    </div>
+                    <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="iconify text-2xl text-white" data-icon="mdi:arrow-top-right"></span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-lg font-bold tracking-tight">FlowOS</h3>
+                    <p class="text-xs text-neutral-500 mt-1">Indie SaaS — Project Management</p>
+                    <div class="flex items-center gap-4 mt-4">
+                        <div>
+                            <div class="text-2xl font-black text-red-500">+300%</div>
+                            <div class="text-[9px] font-mono text-neutral-600 tracking-widest uppercase">Waitlist Growth</div>
+                        </div>
+                        <div class="w-px h-8 bg-white/10"></div>
+                        <div>
+                            <div class="text-2xl font-black">48<span class="text-sm text-neutral-400">hrs</span></div>
+                            <div class="text-[9px] font-mono text-neutral-600 tracking-widest uppercase">To Launch</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Study 2 -->
+        <div class="fade-up cursor-pointer group" onclick="openModal(1)">
+            <div class="glass card-glow rounded-2xl overflow-hidden">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="https://picsum.photos/seed/fitness-brand/800/600.jpg" alt="Ritual Fitness Case Study" class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4">
+                        <span class="text-[9px] font-mono tracking-widest uppercase px-2 py-1 rounded bg-red-600/80 text-white">Fitness</span>
+                    </div>
+                    <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="iconify text-2xl text-white" data-icon="mdi:arrow-top-right"></span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-lg font-bold tracking-tight">Ritual Fitness</h3>
+                    <p class="text-xs text-neutral-500 mt-1">D2C Fitness — App & Apparel</p>
+                    <div class="flex items-center gap-4 mt-4">
+                        <div>
+                            <div class="text-2xl font-black text-red-500">+420%</div>
+                            <div class="text-[9px] font-mono text-neutral-600 tracking-widest uppercase">Reel Engagement</div>
+                        </div>
+                        <div class="w-px h-8 bg-white/10"></div>
+                        <div>
+                            <div class="text-2xl font-black">12<span class="text-sm text-neutral-400">M</span></div>
+                            <div class="text-[9px] font-mono text-neutral-600 tracking-widest uppercase">Impressions</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Study 3 -->
+        <div class="fade-up cursor-pointer group" onclick="openModal(2)">
+            <div class="glass card-glow rounded-2xl overflow-hidden">
+                <div class="relative aspect-[4/3] overflow-hidden">
+                    <img src="https://picsum.photos/seed/fintech-app/800/600.jpg" alt="NeonPay Case Study" class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4">
+                        <span class="text-[9px] font-mono tracking-widest uppercase px-2 py-1 rounded bg-red-600/80 text-white">Fintech</span>
+                    </div>
+                    <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="iconify text-2xl text-white" data-icon="mdi:arrow-top-right"></span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-lg font-bold tracking-tight">NeonPay</h3>
+                    <p class="text-xs text-neutral-500 mt-1">Fintech — Payment Platform</p>
+                    <div class="flex items-center gap-4 mt-4">
+                        <div>
+                            <div class="text-2xl font-black text-red-500">+185%</div>
+                            <div class="text-[9px] font-mono text-neutral-600 tracking-widest uppercase">Email Conversions</div>
+                        </div>
+                        <div class="w-px h-8 bg-white/10"></div>
+                        <div>
+                            <div class="text-2xl font-black">$2.1<span class="text-sm text-neutral-400">M</span></div>
+                            <div class="text-[9px] font-mono text-neutral-600 tracking-widest uppercase">Pipeline Added</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============ CASE STUDY MODALS ============ -->
+<div id="caseModal" class="modal-overlay fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
+    <div class="modal-content glass rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-8 md:p-10 relative" onclick="event.stopPropagation()">
+        <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-red-600/50 transition-colors">
+            <span class="iconify text-sm text-neutral-400" data-icon="mdi:close"></span>
+        </button>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" class="px-6 py-24 max-w-7xl mx-auto">
+    <div class="fade-up text-center mb-16">
+        <div class="text-[10px] font-mono tracking-[0.3em] text-red-500 uppercase mb-4">Pricing</div>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight uppercase">Pick Your<br><span class="gradient-text">Engine.</span></h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Starter -->
+        <div class="fade-up glass card-glow rounded-2xl p-8 flex flex-col">
+            <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase">Starter</div>
+            <div class="mt-4 text-4xl font-black tracking-tighter">$1,499</div>
+            <div class="text-xs text-neutral-500 mt-1">One-time</div>
+            <div class="w-full h-px bg-white/5 my-6"></div>
+            <ul class="space-y-3 flex-1">
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    AI-generated website (5 pages)
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    3 short-form videos
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Mobile-responsive design
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Basic SEO setup
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-600">
+                    <span class="iconify mt-0.5 shrink-0" data-icon="mdi:close-circle-outline"></span>
+                    Content packs
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-600">
+                    <span class="iconify mt-0.5 shrink-0" data-icon="mdi:close-circle-outline"></span>
+                    Email automation
+                </li>
+            </ul>
+            <a href="#contact" class="mt-8 w-full py-3 text-center border border-white/10 text-white text-[11px] font-bold tracking-tight uppercase rounded hover:border-red-600/50 hover:bg-red-950/20 transition-all">Get Started</a>
+        </div>
+
+        <!-- Growth (Featured) -->
+        <div class="fade-up relative glass rounded-2xl p-8 flex flex-col border-red-900/40" style="box-shadow: 0 0 40px rgba(185,28,28,0.1);">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-red-600 rounded-full text-[9px] font-bold tracking-widest uppercase">Most Popular</div>
+            <div class="text-[10px] font-mono tracking-widest text-red-400 uppercase">Growth</div>
+            <div class="mt-4 text-4xl font-black tracking-tighter">$3,499</div>
+            <div class="text-xs text-neutral-500 mt-1">One-time + $499/mo</div>
+            <div class="w-full h-px bg-white/5 my-6"></div>
+            <ul class="space-y-3 flex-1">
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    AI website (unlimited pages)
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    10 short-form videos / month
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    30-day content pack (1 platform)
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Email drip campaign (5 emails)
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Lead capture pop-ups
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Priority support
+                </li>
+            </ul>
+            <a href="#contact" class="mt-8 w-full py-3 text-center bg-white text-black text-[11px] font-bold tracking-tight uppercase rounded hover:scale-105 transition-transform">Get Started</a>
+        </div>
+
+        <!-- Scale -->
+        <div class="fade-up glass card-glow rounded-2xl p-8 flex flex-col">
+            <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase">Scale</div>
+            <div class="mt-4 text-4xl font-black tracking-tighter">$6,999</div>
+            <div class="text-xs text-neutral-500 mt-1">One-time + $999/mo</div>
+            <div class="w-full h-px bg-white/5 my-6"></div>
+            <ul class="space-y-3 flex-1">
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Everything in Growth
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    25 short-form videos / month
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    30-day content packs (3 platforms)
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Full email automation suite
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    AI newsletters with video embeds
+                </li>
+                <li class="flex items-start gap-3 text-sm text-neutral-300">
+                    <span class="iconify text-red-500 mt-0.5 shrink-0" data-icon="mdi:check-circle"></span>
+                    Dedicated strategist
+                </li>
+            </ul>
+            <a href="#contact" class="mt-8 w-full py-3 text-center border border-white/10 text-white text-[11px] font-bold tracking-tight uppercase rounded hover:border-red-600/50 hover:bg-red-950/20 transition-all">Get Started</a>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============ TESTIMONIALS STRIP ============ -->
+<section class="px-6 py-16 max-w-7xl mx-auto">
+    <div class="fade-up grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass rounded-xl p-6">
+            <div class="flex items-center gap-1 mb-4">
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+            </div>
+            <p class="text-sm text-neutral-300 leading-relaxed">"We went from idea to live site in 2 days. The TikToks they made got more engagement in a week than our last 3 months combined."</p>
+            <div class="mt-4 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-red-900/30 flex items-center justify-center text-xs font-bold text-red-400">JM</div>
+                <div>
+                    <div class="text-xs font-semibold">Jake Morrison</div>
+                    <div class="text-[10px] text-neutral-500">Founder, FlowOS</div>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-xl p-6">
+            <div class="flex items-center gap-1 mb-4">
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+            </div>
+            <p class="text-sm text-neutral-300 leading-relaxed">"The content pack was a game-changer. 30 days of posts, ready to go. I got my evenings back and our engagement quadrupled."</p>
+            <div class="mt-4 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-red-900/30 flex items-center justify-center text-xs font-bold text-red-400">SR</div>
+                <div>
+                    <div class="text-xs font-semibold">Sarah Reyes</div>
+                    <div class="text-[10px] text-neutral-500">CEO, Ritual Fitness</div>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-xl p-6">
+            <div class="flex items-center gap-1 mb-4">
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+                <span class="iconify text-yellow-500" data-icon="mdi:star"></span>
+            </div>
+            <p class="text-sm text-neutral-300 leading-relaxed">"Our email pipeline went from dead to $2.1M in 90 days. The drip campaigns they built nurture leads while we sleep."</p>
+            <div class="mt-4 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-red-900/30 flex items-center justify-center text-xs font-bold text-red-400">DK</div>
+                <div>
+                    <div class="text-xs font-semibold">Daniel Kim</div>
+                    <div class="text-[10px] text-neutral-500">CRO, NeonPay</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============ CONTACT / CTA ============ -->
+<section id="contact" class="px-6 py-32 max-w-7xl mx-auto">
+    <div class="fade-up relative glass rounded-2xl p-8 md:p-16 overflow-hidden">
+        <!-- Background glow -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-red-900/10 rounded-full blur-[150px]"></div>
+        <div class="absolute -bottom-20 -right-20 w-64 h-64 border border-red-900/10 rounded-full animate-spin-slow"></div>
+
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+                <div class="text-[10px] font-mono tracking-[0.3em] text-red-500 uppercase mb-4">Start Your Project</div>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight uppercase">Ready to<br><span class="gradient-text">Move Fast?</span></h2>
+                <p class="mt-4 text-sm text-neutral-400 leading-relaxed">Fill out the form and we'll get back to you within 4 hours. Most projects kick off within 24 hours of approval.</p>
+
+                <div class="mt-8 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="iconify text-red-500" data-icon="mdi:clock-fast"></span>
+                        <span class="text-sm text-neutral-300">48-hour website delivery</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="iconify text-red-500" data-icon="mdi:refresh-auto"></span>
+                        <span class="text-sm text-neutral-300">One revision round included</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="iconify text-red-500" data-icon="mdi:shield-check"></span>
+                        <span class="text-sm text-neutral-300">Money-back if not satisfied</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="contactForm" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mb-1.5 block">Name</label>
+                    <input type="text" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-red-600/50 transition-colors" placeholder="Your name">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mb-1.5 block">Email</label>
+                    <input type="email" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-red-600/50 transition-colors" placeholder="you@company.com">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mb-1.5 block">Service</label>
+                    <select required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-600/50 transition-colors appearance-none">
+                        <option value="" class="bg-neutral-900">Select a service</option>
+                        <option value="website" class="bg-neutral-900">AI Website</option>
+                        <option value="video" class="bg-neutral-900">Short-Form Video</option>
+                        <option value="content" class="bg-neutral-900">Content Pack</option>
+                        <option value="email" class="bg-neutral-900">Email Automation</option>
+                        <option value="full" class="bg-neutral-900">Full Package</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mb-1.5 block">Message</label>
+                    <textarea rows="4" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-red-600/50 transition-colors resize-none" placeholder="Tell us about your project..."></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-white text-black text-[11px] font-bold tracking-tight uppercase rounded hover:scale-[1.02] active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
+                    <span class="iconify" data-icon="mdi:send"></span>
+                    Send Brief
+                </button>
+                <div id="formSuccess" class="hidden text-center py-3 text-sm text-green-400 font-medium">
+                    <span class="iconify inline text-lg mr-1" data-icon="mdi:check-circle"></span>
+                    Got it! We'll be in touch within 4 hours.
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t border-white/5 px-6 py-12">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-8 h-8 rounded-lg border border-red-600 flex items-center justify-center bg-brand-maroon">
+                        <span class="iconify text-red-500 text-sm" data-icon="mdi:vector-triangle"></span>
+                    </div>
+                    <span class="text-white font-bold text-sm tracking-widest uppercase">VECTR</span>
+                </div>
+                <p class="text-xs text-neutral-500 leading-relaxed max-w-sm">AI-powered websites, short-form video, content packs, and email automation. Built for speed. Designed for growth.</p>
+                <div class="flex items-center gap-4 mt-6">
+                    <a href="#" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-red-600/50 hover:bg-red-950/20 transition-all">
+                        <span class="iconify text-sm text-neutral-400" data-icon="mdi:twitter"></span>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-red-600/50 hover:bg-red-950/20 transition-all">
+                        <span class="iconify text-sm text-neutral-400" data-icon="mdi:instagram"></span>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-red-600/50 hover:bg-red-950/20 transition-all">
+                        <span class="iconify text-sm text-neutral-400" data-icon="mdi:linkedin"></span>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-red-600/50 hover:bg-red-950/20 transition-all">
+                        <span class="iconify text-sm text-neutral-400" data-icon="mdi:youtube"></span>
+                    </a>
+                </div>
+            </div>
+            <div>
+                <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mb-4">Services</div>
+                <ul class="space-y-2">
+                    <li><a href="#services" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">AI Websites</a></li>
+                    <li><a href="#services" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Short-Form Video</a></li>
+                    <li><a href="#services" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Content Packs</a></li>
+                    <li><a href="#services" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Email Automation</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase mb-4">Company</div>
+                <ul class="space-y-2">
+                    <li><a href="#proof" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Case Studies</a></li>
+                    <li><a href="#pricing" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Pricing</a></li>
+                    <li><a href="#process" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Process</a></li>
+                    <li><a href="#contact" class="text-xs text-neutral-400 hover:text-red-400 transition-colors">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-white/5 mt-10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-[10px] font-mono text-neutral-600 tracking-widest">© 2025 VECTR. ALL RIGHTS RESERVED.</div>
+            <div class="text-[10px] font-mono text-neutral-600 tracking-widest">BUILT WITH AI. DIRECTED BY HUMANS.</div>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+// ========== NAVBAR SCROLL ==========
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(5,5,5,0.85)';
+        navbar.style.backdropFilter = 'blur(12px)';
+        navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+    } else {
+        navbar.style.background = 'transparent';
+        navbar.style.backdropFilter = 'none';
+        navbar.style.borderBottom = 'none';
+    }
+});
+
+// ========== MOBILE MENU ==========
+const mobileMenu = document.getElementById('mobileMenu');
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    mobileMenu.style.opacity = '1';
+    mobileMenu.style.pointerEvents = 'all';
+});
+document.getElementById('mobileMenuClose').addEventListener('click', () => {
+    mobileMenu.style.opacity = '0';
+    mobileMenu.style.pointerEvents = 'none';
+});
+document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+        mobileMenu.style.opacity = '0';
+        mobileMenu.style.pointerEvents = 'none';
+    });
+});
+
+// ========== SCROLL FADE-IN ==========
+const fadeElements = document.querySelectorAll('.fade-up');
+const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => {
+                entry.target.classList.add('visible');
+            }, index * 100);
+            fadeObserver.unobserve(entry.target);
+        }
+    });
+}, observerOptions);
+fadeElements.forEach(el => fadeObserver.observe(el));
+
+// ========== COUNTER ANIMATION ==========
+const counters = document.querySelectorAll('.counter[data-target]');
+const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const el = entry.target;
+            const target = parseInt(el.dataset.target);
+            const duration = 2000;
+            const start = performance.now();
+            const animate = (now) => {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(eased * target);
+                if (progress < 1) requestAnimationFrame(animate);
+                else el.textContent = target;
+            };
+            requestAnimationFrame(animate);
+            counterObserver.unobserve(el);
+        }
+    });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObserver.observe(c));
+
+// ========== CASE STUDY MODALS ==========
+const caseStudies = [
+    {
+        tag: 'SaaS',
+        title: 'FlowOS',
+        subtitle: 'Indie SaaS — Project Management Platform',
+        challenge: 'FlowOS had a product but no online presence. Their waitlist sat at 120 sign-ups after 3 months of manual outreach. They needed a launchpad — fast.',
+        solution: 'We built a high-conversion landing page with AI-powered lead capture in 48 hours. Then we produced 8 TikTok videos demonstrating workflow pain points, each ending with a CTA to the waitlist. A 5-email drip campaign nurtured sign-ups with product previews.',
+        results: [
+            { label: 'Waitlist Growth', value: '+300%', sub: '120 → 480 sign-ups in 21 days' },
+            { label: 'Video Views', value: '2.3M', sub: 'Across 8 TikToks' },
+            { label: 'Email Open Rate', value: '62%', sub: 'Industry avg: 21%' },
+        ],
+        quote: '"We went from 120 to 480 waitlist sign-ups in under a month. The TikToks literally sold themselves."',
+        quoter: 'Jake Morrison, Founder'
+    },
+    {
+        tag: 'Fitness',
+        title: 'Ritual Fitness',
+        subtitle: 'D2C Fitness — App & Apparel Brand',
+        challenge: 'Ritual had 14K Instagram followers but 0.3% engagement. Their content was flat, their reels flopped, and they were posting randomly without strategy.',
+        solution: 'We created a 30-day content pack with 15 short-form videos, matching carousels, and platform-specific captions + hashtags for Instagram, TikTok, and LinkedIn. Each video targeted a different fitness persona with scroll-stopping hooks in the first second.',
+        results: [
+            { label: 'Reel Engagement', value: '+420%', sub: '0.3% → 1.56% avg engagement' },
+            { label: 'Impressions', value: '12M', sub: 'Across 30 days, 3 platforms' },
+            { label: 'Follower Growth', value: '+8.2K', sub: 'Organic, no paid boosts' },
+        ],
+        quote: '"Our engagement 5x\'d and we finally started getting DMs from actual potential customers, not just bots."',
+        quoter: 'Sarah Reyes, CEO'
+    },
+    {
+        tag: 'Fintech',
+        title: 'NeonPay',
+        subtitle: 'Fintech — B2B Payment Platform',
+        challenge: 'NeonPay\'s sales team was spending 80% of time on cold outreach with a 2% response rate. Their website had no lead capture and zero email nurture sequence.',
+        solution: 'We rebuilt their site with AI-driven lead scoring pop-ups and industry-specific landing pages. Then we built a 7-email drip campaign with AI-written content and embedded demo video clips. Leads were auto-segmented by company size and industry.',
+        results: [
+            { label: 'Email Conversions', value: '+185%', sub: 'Trial sign-ups from email nurture' },
+            { label: 'Pipeline Added', value: '$2.1M', sub: 'In 90 days from email + site leads' },
+            { label: 'Response Rate', value: '14%', sub: 'Up from 2% on cold outreach' },
+        ],
+        quote: '"The drip campaign basically replaced two SDRs. Our pipeline went from dead to $2.1M in 90 days."',
+        quoter: 'Daniel Kim, CRO'
+    }
+];
+
+function openModal(index) {
+    const cs = caseStudies[index];
+    const modal = document.getElementById('caseModal');
+    const body = document.getElementById('modalBody');
+
+    body.innerHTML = `
+        <span class="inline-block text-[9px] font-mono tracking-widest uppercase px-2.5 py-1 rounded bg-red-600/20 text-red-400 mb-4">${cs.tag}</span>
+        <h3 class="text-2xl font-black tracking-tight">${cs.title}</h3>
+        <p class="text-xs text-neutral-500 mt-1">${cs.subtitle}</p>
+
+        <div class="mt-6">
+            <div class="text-[10px] font-mono tracking-widest text-red-500 uppercase mb-2">Challenge</div>
+            <p class="text-sm text-neutral-300 leading-relaxed">${cs.challenge}</p>
+        </div>
+
+        <div class="mt-5">
+            <div class="text-[10px] font-mono tracking-widest text-red-500 uppercase mb-2">Solution</div>
+            <p class="text-sm text-neutral-300 leading-relaxed">${cs.solution}</p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-3 gap-4">
+            ${cs.results.map(r => `
+                <div class="glass rounded-lg p-4 text-center">
+                    <div class="text-xl font-black text-red-500">${r.value}</div>
+                    <div class="text-[9px] font-mono tracking-widest text-neutral-500 uppercase mt-1">${r.label}</div>
+                    <div class="text-[9px] text-neutral-600 mt-0.5">${r.sub}</div>
+                </div>
+            `).join('')}
+        </div>
+
+        <div class="mt-6 glass rounded-lg p-5">
+            <p class="text-sm text-neutral-300 italic leading-relaxed">${cs.quote}</p>
+            <div class="text-[10px] font-mono text-neutral-500 mt-2">— ${cs.quoter}</div>
+        </div>
+    `;
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(event) {
+    if (event && event.target !== event.currentTarget) return;
+    const modal = document.getElementById('caseModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+
+
+// ========== CONTACT FORM ==========
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('button[type="submit"]');
+    btn.innerHTML = '<span class="iconify animate-spin" data-icon="mdi:loading"></span> Sending...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+        btn.innerHTML = '<span class="iconify" data-icon="mdi:check"></span> Sent!';
+        btn.classList.remove('bg-white', 'text-black');
+        btn.classList.add('bg-green-600', 'text-white');
+        document.getElementById('formSuccess').classList.remove('hidden');
+
+        setTimeout(() => {
+            this.reset();
+            btn.innerHTML = '<span class="iconify" data-icon="mdi:send"></span> Send Brief';
+            btn.classList.remove('bg-green-600', 'text-white');
+            btn.classList.add('bg-white', 'text-black');
+            btn.disabled = false;
+            document.getElementById('formSuccess').classList.add('hidden');
+        }, 3000);
+    }, 1500);
+});
+</script>
+
+</body>
+</html>
